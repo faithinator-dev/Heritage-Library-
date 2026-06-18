@@ -1,0 +1,123 @@
+/* --- Premium Custom Styles --- */
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom modern scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Diagonal skeleton shimmer */
+.shimmer-placeholder {
+  background: linear-gradient(100deg, 
+    #e2e8f0 30%, 
+    #f1f5f9 50%, 
+    #e2e8f0 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-anim 1.6s infinite;
+}
+
+.dark .shimmer-placeholder {
+  background: linear-gradient(100deg, 
+    #1e293b 30%, 
+    #334155 50%, 
+    #1e293b 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-anim 1.6s infinite;
+}
+
+@keyframes shimmer-anim {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* Glowing Border Effect for Book Cards */
+.glow-card {
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(45deg, #7c3aed, #3b82f6, transparent, transparent);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.glow-card:hover::before {
+  opacity: 0.15;
+}
+
+.dark .glow-card:hover::before {
+  opacity: 0.35;
+}
+
+/* Modals Transition Helpers */
+.modal-active {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+
+.modal-active > div {
+  transform: scale(1) !important;
+}
+
+/* Drawer Transition Helpers */
+.drawer-active {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+
+.drawer-active > div {
+  transform: translateX(0) !important;
+}
+
+/* Toast Progress Animation */
+@keyframes toast-progress {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+.toast-progress-bar {
+  animation: toast-progress 4000ms linear forwards;
+}
+
+/* Spin animation for floating particles */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-slow {
+  animation: spin-slow 25s linear infinite;
+}

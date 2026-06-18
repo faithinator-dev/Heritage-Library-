@@ -1,0 +1,19 @@
+{
+  "name": "library-store",
+  "version": "1.0.0",
+  "description": "A modern library store with Express and Tailwind CSS featuring a 3D book viewer and Fidel mascot",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "generate": "node fetch-real-books.js",
+    "fetch-real": "node fetch-real-books.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.22.2"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

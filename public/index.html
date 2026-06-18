@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heritage Library - Free Online Reading</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              900: '#4c1d95',
+            }
+          },
+          animation: {
+            'shimmer': 'shimmer 1.5s infinite linear',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-soft': 'pulse-soft 2s infinite ease-in-out',
+          },
+          keyframes: {
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            'pulse-soft': {
+              '0%, 100%': { opacity: 1 },
+              '50%': { opacity: 0.6 },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Three.js & Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Link custom styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 min-h-screen transition-colors duration-300 font-sans selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+  <!-- Background Blobs (Premium Glow) -->
+  <div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 overflow-hidden opacity-30 dark:opacity-40">
+    <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-500 rounded-full filter blur-[120px] mix-blend-multiply animate-float"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-500 rounded-full filter blur-[150px] mix-blend-multiply animate-float" style="animation-delay: 2s;"></div>
+  </div>
+
+  <!-- Header / Navigation -->
+  <header class="fixed top-0 left-0 w-full z-40 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-blue-500 flex items-center justify-center shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-300">
+          <i class="fa-solid fa-book-open text-white text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-brand-600 to-blue-500 bg-clip-text text-transparent">HERITAGE</span>
+          <span class="text-xs block text-slate-500 dark:text-slate-400 font-semibold tracking-widest mt-[-2px]">FREE LIBRARY</span>
+        </div>
+      </a>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1 font-medium">
+        <button id="nav-store" class="px-4 py-2 rounded-lg text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/50 transition-colors">
+          <i class="fa-solid fa-shop mr-2"></i>Library
+        </button>
+        <button id="nav-borrowed" class="px-4 py-2 rounded-lg text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">
+          <i class="fa-solid fa-bookmark mr-2"></i>My Reading Shelf
+        </button>
+        <button id="nav-admin" class="px-4 py-2 rounded-lg text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">
+          <i class="fa-solid fa-chart-pie mr-2"></i>Librarian Panel
+        </button>
+      </nav>
+
+      <!-- Action items -->
+      <div class="flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/50 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-moon text-slate-600 dark:hidden"></i>
+          <i class="fa-solid fa-sun text-yellow-400 hidden dark:block"></i>
+        </button>
+
+        <!-- Mobile Menu Trigger -->
+        <button id="mobile-menu-toggle" class="md:hidden w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm pointer-events-none opacity-0 transition-opacity duration-300 md:hidden">
+    <div class="absolute right-0 top-0 w-72 h-full bg-white dark:bg-slate-900 p-6 flex flex-col gap-6 shadow-2xl translate-x-full transition-transform duration-300">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+        <span class="font-bold text-lg">Menu</span>
+        <button id="mobile-menu-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <div class="flex flex-col gap-2 font-medium">
+        <button id="mobile-nav-store" class="w-full text-left px-4 py-3 rounded-lg bg-brand-50 dark:bg-brand-950/30 text-brand-600 dark:text-brand-400">
+          <i class="fa-solid fa-shop mr-3"></i>Storefront
+        </button>
+        <button id="mobile-nav-borrowed" class="w-full text-left px-4 py-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/30">
+          <i class="fa-solid fa-bookmark mr-3"></i>My Shelf
+        </button>
+        <button id="mobile-nav-admin" class="w-full text-left px-4 py-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/30">
+          <i class="fa-solid fa-chart-pie mr-3"></i>Librarian Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 relative z-10">
+    
+    <!-- 1. STORE VIEW -->
+    <div id="view-store" class="view-section flex flex-col gap-8">
+      
+      <!-- Hero Banner -->
+      <section class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-2xl shadow-brand-500/10 min-h-[340px] flex items-center">
+        <!-- 3D Floating Book Canvas Background -->
+        <div id="hero-3d-canvas" class="absolute inset-0 z-0 pointer-events-none opacity-60"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-transparent z-10"></div>
+        
+        <div class="relative z-20 px-8 sm:px-12 py-12 max-w-2xl flex flex-col gap-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-xs font-semibold border border-brand-500/30 w-fit">
+            <i class="fa-solid fa-sparkles animate-pulse"></i> Powered by Open Library & 3D Interactive Previews
+          </div>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Step Into Your <br>
+            <span class="bg-gradient-to-r from-brand-400 to-blue-400 bg-clip-text text-transparent">Free Reading Universe</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Search, filter, and read hundreds of real books fetched dynamically from Open Library. View books in interactive 3D and read them online for free!
+          </p>
+
+          <!-- Floating Search Box -->
+          <div class="relative mt-4 group">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand-400 transition-colors">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <input type="text" id="store-search" placeholder="Search real books by title or author..." class="w-full pl-11 pr-24 py-4 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-slate-950 placeholder-slate-400 focus:placeholder-slate-400 border border-white/10 focus:border-brand-500 outline-none transition-all shadow-inner backdrop-blur-md">
+            <div class="absolute inset-y-2 right-2 flex items-center gap-2">
+              <span id="results-count" class="text-xs text-slate-400 bg-white/10 px-2.5 py-1.5 rounded-lg border border-white/5 font-medium">Catalog</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Store Main Grid (Sidebar + Books Grid) -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Sidebar Filters -->
+        <aside id="filter-sidebar" class="lg:col-span-1 flex flex-col gap-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-6 rounded-2xl shadow-sm h-fit sticky top-20 transition-all duration-300">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 class="font-bold text-lg flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-brand-500"></i>Filters
+            </h2>
+            <button id="clear-filters" class="text-xs text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 font-semibold flex items-center gap-1">
+              Reset All
+            </button>
+          </div>
+
+          <!-- Genres Filter -->
+          <div class="flex flex-col gap-2.5">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Genres</span>
+            <div id="genres-container" class="flex flex-wrap lg:flex-col gap-1.5 max-h-[200px] lg:max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+              <!-- Dynamically populated -->
+              <div class="h-8 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse w-full"></div>
+            </div>
+          </div>
+
+          <!-- All Books are Free and Available to Read -->
+
+          <!-- Sorting Selector -->
+          <div class="flex flex-col gap-2.5 border-t border-slate-100 dark:border-slate-800 pt-4">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sort Catalog By</span>
+            <div class="relative">
+              <select id="sort-selector" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none appearance-none cursor-pointer">
+                <option value="title:asc">Title (A-Z)</option>
+                <option value="title:desc">Title (Z-A)</option>
+                <option value="rating:desc">Highest Rated</option>
+                <option value="price:asc">Price (Low to High)</option>
+                <option value="price:desc">Price (High to Low)</option>
+                <option value="pages:desc">Longest Books</option>
+                <option value="year:desc">New Releases</option>
+              </select>
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Books Grid Column -->
+        <section class="lg:col-span-3 flex flex-col gap-6">
+          
+          <!-- Library Catalog -->
+          <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 relative min-h-[400px]">
+            <!-- Skeleton cards loading placeholders -->
+          </div>
+
+          <!-- Empty State (Fidel Mascot) -->
+          <div id="empty-state" class="hidden flex-col items-center justify-center py-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm animate-fade-in">
+            <img id="empty-state-img" src="assets/mascot_oops.png" alt="Fidel mascot oops" class="w-48 h-48 object-contain mb-4 animate-float">
+            <h3 class="text-xl font-bold mb-1">Oh No! No Books Found</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm max-w-sm">
+              Fidel looked through all 1,000+ shelves and couldn't find matches. Try adjusting your search query or reset the filters.
+            </p>
+            <button id="empty-state-reset" class="mt-4 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold transition-colors">
+              Reset Filters
+            </button>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div id="pagination-container" class="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-6 mt-4">
+            <button id="pagination-prev" class="px-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 disabled:opacity-40 disabled:hover:bg-transparent transition-all flex items-center gap-2 font-medium text-sm">
+              <i class="fa-solid fa-arrow-left"></i>Previous
+            </button>
+            <div id="pagination-pages" class="flex items-center gap-1.5 text-sm font-medium">
+              <!-- Dynamic page links -->
+            </div>
+            <button id="pagination-next" class="px-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 disabled:opacity-40 disabled:hover:bg-transparent transition-all flex items-center gap-2 font-medium text-sm">
+              Next<i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+        </section>
+      </div>
+    </div>
+
+    <!-- 2. MY SHELF VIEW -->
+    <div id="view-borrowed" class="view-section hidden flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h2 class="text-3xl font-extrabold tracking-tight">My Reading Shelf</h2>
+        <p class="text-slate-500 dark:text-slate-400">Keep track of the books you are currently reading.</p>
+      </div>
+
+      <div id="borrowed-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- Borrowed books dynamically loaded -->
+      </div>
+
+      <!-- Empty Shelf (Fidel Mascot) -->
+      <div id="empty-shelf-state" class="flex flex-col items-center justify-center py-16 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm">
+        <img src="assets/mascot_welcome.png" alt="Fidel welcome mascot" class="w-48 h-48 object-contain mb-4 animate-float">
+        <h3 class="text-xl font-bold mb-1">Your Shelf is Empty</h3>
+        <p class="text-slate-500 dark:text-slate-400 text-sm max-w-sm">
+          Hey there! I'm Fidel, your library helper. You haven't borrowed any books yet. Head over to the store and add books to your shelf!
+        </p>
+        <button id="go-to-store-btn" class="mt-4 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold transition-colors">
+          Browse Store
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. LIBRARIAN PANEL (ADMIN DASHBOARD) -->
+    <div id="view-admin" class="view-section hidden flex flex-col gap-8">
+      <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-3xl font-extrabold tracking-tight">Librarian Management Portal</h2>
+          <p class="text-slate-500 dark:text-slate-400">Add, edit, delete books, and check catalog metrics.</p>
+        </div>
+        <button id="admin-add-book-btn" class="px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-brand-500/20 hover:scale-[1.02] transition-transform duration-200">
+          <i class="fa-solid fa-circle-plus"></i>Add New Book
+        </button>
+      </div>
+
+      <!-- Analytics Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Stat Card 1 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-6 rounded-2xl flex items-center gap-5 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-950/50 flex items-center justify-center text-brand-600 dark:text-brand-400">
+            <i class="fa-solid fa-book text-xl"></i>
+          </div>
+          <div>
+            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block">Total Catalog Size</span>
+            <span id="stat-total-books" class="text-2xl font-black mt-1 block">0</span>
+          </div>
+        </div>
+        <!-- Stat Card 2 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-6 rounded-2xl flex items-center gap-5 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/50 flex items-center justify-center text-orange-600 dark:text-orange-400">
+            <i class="fa-solid fa-comments text-xl"></i>
+          </div>
+          <div>
+            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block">Total Reviews</span>
+            <span id="stat-borrowed-books" class="text-2xl font-black mt-1 block">0</span>
+          </div>
+        </div>
+        <!-- Stat Card 3 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-6 rounded-2xl flex items-center gap-5 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <i class="fa-solid fa-star text-xl"></i>
+          </div>
+          <div>
+            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block">Average Rating</span>
+            <span id="stat-avg-rating" class="text-2xl font-black mt-1 block">0.0</span>
+          </div>
+        </div>
+        <!-- Stat Card 4 -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80 p-6 rounded-2xl flex items-center gap-5 shadow-sm">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <i class="fa-solid fa-layer-group text-xl"></i>
+          </div>
+          <div>
+            <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block">Active Genres</span>
+            <span id="stat-avail-ratio" class="text-2xl font-black mt-1 block">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphs / Charts -->
+      <div class="grid grid-cols-1 gap-8">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+          <h3 class="font-bold text-base border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">Books Distribution by Genre</h3>
+          <div class="h-[280px] w-full flex items-center justify-center">
+            <canvas id="chart-genre-distribution"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Book CRUD Manager -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+          <h3 class="font-bold text-lg">Inventory Catalog List</h3>
+          <div class="flex items-center gap-2">
+            <input type="text" id="admin-search" placeholder="Search title/author..." class="px-4 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none w-56 focus:border-brand-500">
+          </div>
+        </div>
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/40 text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                <th class="p-4">ID</th>
+                <th class="p-4">Title</th>
+                <th class="p-4">Author</th>
+                <th class="p-4">Genre</th>
+                <th class="p-4">Pages</th>
+                <th class="p-4">Rating</th>
+                <th class="p-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-books-list">
+              <!-- CRUD Books List rows populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm">
+          <span id="admin-results-text" class="text-slate-500">Showing 1-10 of 1008 books</span>
+          <div class="flex items-center gap-2">
+            <button id="admin-prev-btn" class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">Prev</button>
+            <button id="admin-next-btn" class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3D BOOK DETAILS MODAL -->
+  <div id="details-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm pointer-events-none opacity-0 flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-4xl h-[90vh] md:h-auto md:max-h-[85vh] rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden transform scale-95 transition-transform duration-300">
+      
+      <!-- Left Side: Three.js 3D Book canvas -->
+      <div class="w-full md:w-1/2 h-[280px] md:h-auto bg-slate-950/80 border-r border-slate-200 dark:border-slate-800 relative flex flex-col items-center justify-center">
+        <!-- Dynamic Cover Canvas (invisible, for Three.js texture creation) -->
+        <canvas id="texture-canvas" class="hidden" width="300" height="420"></canvas>
+        <!-- 3D Canvas element -->
+        <div id="canvas-3d-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+        
+        <!-- Controls Helper Overlay -->
+        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-slate-400 bg-slate-950/40 px-3 py-1.5 rounded-lg border border-white/5 backdrop-blur-sm pointer-events-none">
+          <span><i class="fa-solid fa-arrows-spin mr-1.5"></i>Drag to rotate 3D Book</span>
+          <span><i class="fa-solid fa-search-plus mr-1.5"></i>Scroll to zoom</span>
+        </div>
+      </div>
+
+      <!-- Right Side: Details and checkout actions -->
+      <div class="w-full md:w-1/2 p-8 flex flex-col gap-6 overflow-y-auto max-h-[calc(90vh-280px)] md:max-h-[85vh]">
+        <div class="flex items-center justify-between">
+          <span id="modal-genre" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400 text-xs font-bold uppercase tracking-wide">Genre</span>
+          <button id="modal-close" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h2 id="modal-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">Book Title</h2>
+          <span id="modal-author" class="text-sm font-semibold text-slate-400">by Author Name</span>
+        </div>
+
+        <div class="flex items-center gap-4 py-2 border-y border-slate-100 dark:border-slate-800 text-sm font-medium">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <span id="modal-rating">4.8</span>
+            <span id="modal-reviews" class="text-slate-400 font-normal">(120 reviews)</span>
+          </div>
+          <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+          <div>
+            <i class="fa-solid fa-file-invoice mr-1.5 text-slate-400"></i><span id="modal-pages">240</span> pages
+          </div>
+          <div class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+          <div id="modal-year">2021</div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Synopsis</span>
+          <p id="modal-synopsis" class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+            Detailed book description.
+          </p>
+        </div>
+
+        <!-- Reading / Shelf button -->
+        <div class="flex flex-col gap-3 mt-auto">
+          <button id="modal-read-btn" class="w-full py-4 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold transition-all shadow-lg shadow-brand-500/20 hover:scale-[1.01] flex items-center justify-center gap-2 text-base">
+            <i class="fa-solid fa-book-open-reader"></i>Add to Shelf & Read Book
+          </button>
+          <span class="text-center text-[11px] text-slate-400">This book will be added to your reading shelf, and opened in the Open Library reader.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- (Cart Drawer and Success Overlay Removed) -->
+
+  <!-- MASCOT LOADING OVERLAY -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="relative w-48 h-48 mb-4">
+      <img src="assets/mascot_loading.png" alt="Fidel mascot loading" class="w-full h-full object-contain animate-float">
+      <div class="absolute inset-0 rounded-full border-4 border-dashed border-brand-500 border-t-transparent animate-spin"></div>
+    </div>
+    <h3 id="loading-title" class="text-xl font-bold mb-1 text-white">Loading Fidel's Library...</h3>
+    <p id="loading-desc" class="text-slate-400 text-sm max-w-xs animate-pulse-soft">Sorting 1,008 books from the archives</p>
+  </div>
+
+  <!-- CRUD ADD/EDIT BOOK MODAL -->
+  <div id="admin-book-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm pointer-events-none opacity-0 flex items-center justify-center p-4 transition-all duration-300">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+        <h3 id="admin-modal-title" class="font-extrabold text-lg">Add New Book to Inventory</h3>
+        <button id="admin-modal-close" class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <form id="admin-book-form" class="p-6 flex flex-col gap-4 overflow-y-auto max-h-[70vh]">
+        <input type="hidden" id="admin-book-id">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5 col-span-2">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Book Title</label>
+            <input type="text" id="admin-form-title" required class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Author</label>
+            <input type="text" id="admin-form-author" required class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Genre</label>
+            <select id="admin-form-genre" required class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm cursor-pointer">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pages</label>
+            <input type="number" id="admin-form-pages" required min="1" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Year</label>
+            <input type="number" id="admin-form-year" required min="1800" max="2027" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Rating (1-5)</label>
+            <input type="number" id="admin-form-rating" required min="1.0" max="5.0" step="0.1" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+          <div class="flex flex-col gap-1.5 col-span-2">
+            <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Reading Link (Open Library / Web Link)</label>
+            <input type="url" id="admin-form-link" placeholder="https://openlibrary.org/..." class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500">
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Book Synopsis</label>
+          <textarea id="admin-form-synopsis" required rows="3" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none text-sm focus:border-brand-500 resize-none"></textarea>
+        </div>
+        
+        <button type="submit" class="py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-sm shadow-lg mt-3 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i>Save Book to Catalog
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DYNAMIC TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Link main JS -->
+  <script src="app.js"></script>
+</body>
+</html>
